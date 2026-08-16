@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>فوری — Ask. Know instantly.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #10142A;
+    --bg-soft: #171C3B;
+    --surface: #1D2348;
+    --surface-hi: #262C58;
+    --gold: #D6A85B;
+    --gold-soft: #E9C88A;
+    --ink: #F3EFE6;
+    --ink-muted: #9AA0C6;
+    --line: rgba(214,168,91,0.18);
+    --ok: #6FCF97;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(214,168,91,0.08), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(111,207,151,0.05), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .urdu{ font-family:'Noto Nastaliq Urdu', serif; direction:rtl; line-height:2.1; }
+  .mono{ font-family:'JetBrains Mono',monospace; }
+
+  /* ===== Shell ===== */
+  .wrap{ max-width:920px; margin:0 auto; padding:0 24px 80px; }
+
+  header.top{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:28px 0 18px; border-bottom:1px solid var(--line);
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand .mark{
+    width:34px; height:34px; border-radius:9px;
+    background:linear-gradient(135deg, var(--gold), #9B6B2E);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Noto Nastaliq Urdu'; font-size:20px; color:#1a1200; font-weight:700;
+  }
+  .brand .name{ font-family:'Fraunces', serif; font-size:20px; letter-spacing:0.01em; }
+  .brand .name b{ color:var(--gold-soft); font-weight:600; }
+  .live-dot{
+    display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ink-muted);
+  }
+  .live-dot span.d{
+    width:7px; height:7px; border-radius:50%; background:var(--ok);
+    box-shadow:0 0 0 0 rgba(111,207,151,0.6);
+    animation:pulse 2.2s infinite;
+  }
+  @media (prefers-reduced-motion: reduce){ .live-dot span.d{ animation:none; } }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(111,207,151,0.45); }
+    70%{ box-shadow:0 0 0 8px rgba(111,207,151,0); }
+    100%{ box-shadow:0 0 0 0 rgba(111,207,151,0); }
+  }
+
+  /* ===== Hero ===== */
+  .hero{ padding:56px 0 34px; }
+  .eyebrow{
+    font-size:12.5px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--gold-soft); margin-bottom:16px; font-weight:600;
+  }
+  h1.ur{ font-size:clamp(30px,5.4vw,50px); margin:0 0 10px; font-weight:700; color:var(--ink); }
+  h1.en{
+    font-family:'Fraunces', serif; font-weight:400; font-style:italic;
+    font-size:clamp(17px,2.4vw,22px); color:var(--ink-muted); margin:0 0 26px;
+  }
+  .sub{ color:var(--ink-muted); font-size:15px; max-width:520px; line-height:1.7; }
+  .sub.ur{ font-size:17px; max-width:560px; margin-top:6px; }
+
+  /* ===== Chat — the signature element ===== */
+  .console{
+    margin-top:38px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:18px;
+    overflow:hidden;
+    box-shadow:0 30px 60px -25px rgba(0,0,0,0.55);
+  }
+  .console-bar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 18px; background:var(--bg-soft); border-bottom:1px solid var(--line);
+  }
+  .console-bar .tag{ font-size:11.5px; color:var(--ink-muted); letter-spacing:0.06em; text-transform:uppercase; }
+  .console-bar .tag.mono{ color:var(--gold-soft); }
+
+  #messages{
+    min-height:220px; max-height:440px; overflow-y:auto;
+    padding:22px 20px; display:flex; flex-direction:column; gap:16px;
+  }
+  .empty-state{
+    color:var(--ink-muted); font-size:14px; text-align:center; padding:30px 10px;
+  }
+  .empty-state .ur{ font-size:16px; margin-bottom:6px; }
+
+  .msg{ max-width:82%; display:flex; flex-direction:column; gap:4px; }
+  .msg.user{ align-self:flex-end; align-items:flex-end; }
+  .msg.ai{ align-self:flex-start; align-items:flex-start; }
+  .bubble{
+    padding:12px 16px; border-radius:14px; font-size:15px; line-height:1.75;
+    white-space:pre-wrap; word-wrap:break-word;
+  }
+  .msg.user .bubble{ background:var(--gold); color:#211500; border-bottom-right-radius:4px; font-weight:500; }
+  .msg.ai .bubble{ background:var(--surface-hi); color:var(--ink); border-bottom-left-radius:4px; border:1px solid var(--line); }
+  .meta{ font-size:11px; color:var(--ink-muted); padding:0 3px; }
+  .meta.mono{ letter-spacing:0.02em; }
+
+  .typing{ display:flex; gap:4px; padding:6px 2px; }
+  .typing i{
+    width:6px; height:6px; border-radius:50%; background:var(--gold-soft);
+    animation:bounce 1.1s infinite ease-in-out;
+  }
+  .typing i:nth-child(2){ animation-delay:0.15s; }
+  .typing i:nth-child(3){ animation-delay:0.3s; }
+  @keyframes bounce{ 0%,80%,100%{ transform:translateY(0); opacity:0.5; } 40%{ transform:translateY(-5px); opacity:1; } }
+  @media (prefers-reduced-motion: reduce){ .typing i{ animation:none; opacity:0.8; } }
+
+  form#composer{
+    display:flex; gap:10px; padding:16px 18px; border-top:1px solid var(--line);
+    background:var(--bg-soft);
+  }
+  #q{
+    flex:1; background:var(--surface); border:1px solid var(--line); border-radius:11px;
+    color:var(--ink); padding:12px 14px; font-size:15px; font-family:'Inter',sans-serif;
+    resize:none; outline:none; min-height:46px; max-height:120px;
+  }
+  #q:focus{ border-color:var(--gold); }
+  #q::placeholder{ color:var(--ink-muted); }
+  button#send{
+    background:var(--gold); color:#211500; border:none; border-radius:11px;
+    padding:0 22px; font-weight:600; font-size:14px; cursor:pointer;
+    display:flex; align-items:center; gap:8px; transition:transform .12s ease, background .12s ease;
+  }
+  button#send:hover{ background:var(--gold-soft); }
+  button#send:active{ transform:scale(0.97); }
+  button#send:disabled{ opacity:0.5; cursor:default; }
+  button#send:focus-visible, #q:focus-visible{ outline:2px solid var(--gold-soft); outline-offset:2px; }
+
+  /* ===== Chips ===== */
+  .chips{ display:flex; flex-wrap:wrap; gap:9px; margin-top:16px; }
+  .chip{
+    border:1px solid var(--line); background:var(--surface); color:var(--ink-muted);
+    padding:7px 13px; border-radius:999px; font-size:12.5px; cursor:pointer;
+    transition:border-color .15s ease, color .15s ease;
+  }
+  .chip:hover{ border-color:var(--gold); color:var(--gold-soft); }
+
+  /* ===== Capability strip ===== */
+  .caps{
+    margin-top:64px; display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line); border-radius:14px; overflow:hidden;
+  }
+  .cap{ background:var(--bg); padding:22px 20px; }
+  .cap .k{ font-family:'JetBrains Mono'; font-size:11px; color:var(--gold-soft); letter-spacing:0.08em; }
+  .cap h3{ font-family:'Fraunces',serif; font-weight:600; font-size:17px; margin:8px 0 6px; }
+  .cap p{ font-size:13px; color:var(--ink-muted); line-height:1.6; margin:0; }
+  .cap p.ur{ font-size:14.5px; margin-top:4px; }
+  @media (max-width:680px){ .caps{ grid-template-columns:1fr; } }
+
+  footer{
+    margin-top:60px; padding-top:22px; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+    color:var(--ink-muted); font-size:12.5px; flex-wrap:wrap; gap:10px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark">ف</div>
+      <div class="name">Fauran <b>فوری</b></div>
+    </div>
+    <div class="live-dot"><span class="d"></span>Live &nbsp;•&nbsp; آن لائن</div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">Instant Q&amp;A · فوری جوابات</div>
+    <h1 class="ur">سوال پوچھیں، جواب فوراً پائیں</h1>
+    <h1 class="en">Ask anything. Get instant answers.</h1>
+    <p class="sub ur">اردو یا انگریزی — جس زبان میں چاہیں سوال لکھیں، جواب اسی رفتار اور اسی زبان میں ملے گا۔</p>
+    <p class="sub">Type in Urdu or English below — the answer comes back in the same language, right away.</p>
+
+    <div class="console">
+      <div class="console-bar">
+        <span class="tag">Ask &amp; Answer</span>
+        <span class="tag mono" id="statusTag">ready</span>
+      </div>
+      <div id="messages">
+        <div class="empty-state">
+          <div class="ur">ابھی کوئی سوال نہیں پوچھا گیا</div>
+          <div>Ask your first question below to see it answered live.</div>
+        </div>
+      </div>
+      <form id="composer">
+        <textarea id="q" rows="1" placeholder="اپنا سوال یہاں لکھیں... / Type your question here..."></textarea>
+        <button id="send" type="submit">بھیجیں<span aria-hidden="true">→</span></button>
+      </form>
+    </div>
+
+    <div class="chips">
+      <div class="chip" data-q="پاکستان کا دارالحکومت کیا ہے؟">پاکستان کا دارالحکومت؟</div>
+      <div class="chip" data-q="Explain photosynthesis in one paragraph.">Explain photosynthesis</div>
+      <div class="chip" data-q="ایک اچھا کاروباری آئیڈیا بتائیں">کاروباری آئیڈیا</div>
+      <div class="chip" data-q="Give me a 3-day itinerary for Lahore.">3-day Lahore trip</div>
+    </div>
+  </section>
+
+  <section class="caps">
+    <div class="cap">
+      <div class="k">01 · SPEED</div>
+      <h3>Answers, timed</h3>
+      <p>Every reply shows exactly how long it took — no guessing, no waiting in the dark.</p>
+      <p class="ur">ہر جواب کے ساتھ وقت بھی درج ہوتا ہے۔</p>
+    </div>
+    <div class="cap">
+      <div class="k">02 · LANGUAGE</div>
+      <h3>Urdu or English</h3>
+      <p>Write however you naturally think. The site follows your language, not the other way round.</p>
+      <p class="ur">جس زبان میں لکھیں، جواب اسی میں ملے گا۔</p>
+    </div>
+    <div class="cap">
+      <div class="k">03 · ANYTHING</div>
+      <h3>No fixed topic</h3>
+      <p>General knowledge, quick explanations, ideas, translations — one box, any question.</p>
+      <p class="ur">کسی بھی موضوع پر سوال پوچھ سکتے ہیں۔</p>
+    </div>
+  </section>
+
+  <footer>
+    <div>فوری — ask, and know. Built for quick, everyday answers.</div>
+    <div class="mono" id="clock"></div>
+  </footer>
+
+</div>
+
+<script>
+  // live clock, small ambient detail
+  function tick(){
+    const now = new Date();
+    document.getElementById('clock').textContent = now.toLocaleTimeString('en-GB');
+  }
+  tick(); setInterval(tick, 1000);
+
+  const messagesEl = document.getElementById('messages');
+  const form = document.getElementById('composer');
+  const input = document.getElementById('q');
+  const sendBtn = document.getElementById('send');
+  const statusTag = document.getElementById('statusTag');
+  let history = [];
+  let cleared = false;
+
+  function isUrdu(text){
+    return /[\u0600-\u06FF]/.test(text);
+  }
+
+  function clearEmptyState(){
+    if(!cleared){ messagesEl.innerHTML = ''; cleared = true; }
+  }
+
+  function addMessage(role, text, meta){
+    clearEmptyState();
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + (role === 'user' ? 'user' : 'ai');
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble' + (isUrdu(text) ? ' urdu' : '');
+    bubble.textContent = text;
+    wrap.appendChild(bubble);
+    if(meta){
+      const m = document.createElement('div');
+      m.className = 'meta mono';
+      m.textContent = meta;
+      wrap.appendChild(m);
+    }
+    messagesEl.appendChild(wrap);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return wrap;
+  }
+
+  function addTyping(){
+    clearEmptyState();
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ai';
+    wrap.id = 'typingRow';
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.innerHTML = '<div class="typing"><i></i><i></i><i></i></div>';
+    wrap.appendChild(bubble);
+    messagesEl.appendChild(wrap);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function removeTyping(){
+    const t = document.getElementById('typingRow');
+    if(t) t.remove();
+  }
+
+  async function ask(question){
+    addMessage('user', question);
+    history.push({ role: 'user', content: question });
+    input.value = '';
+    input.style.height = 'auto';
+    sendBtn.disabled = true;
+    statusTag.textContent = 'thinking…';
+    addTyping();
+
+    const startTime = performance.now();
+    try{
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 1000,
+          system: "You are a fast, concise Q&A assistant on a bilingual Urdu/English website called Fauran (فوری, meaning 'instant'). Always reply in the SAME language/script the user asked in (Urdu script for Urdu questions, English for English questions). Keep answers helpful but brief — a few sentences to a short paragraph, not long essays, since the product's identity is speed.",
+          messages: history
+        })
+      });
+      const data = await response.json();
+      const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
+      removeTyping();
+
+      if(data.content && data.content.length){
+        const text = data.content.map(b => b.text || '').join('\n').trim();
+        addMessage('ai', text || '(no response)', elapsed + 's');
+        history.push({ role: 'assistant', content: text });
+      } else {
+        addMessage('ai', 'معذرت، جواب نہیں آ سکا۔ / Sorry, something went wrong.', elapsed + 's');
+      }
+      statusTag.textContent = 'ready';
+    } catch(err){
+      removeTyping();
+      addMessage('ai', 'معذرت، رابطہ نہیں ہو سکا۔ دوبارہ کوشش کریں۔ / Connection failed — please try again.');
+      statusTag.textContent = 'error';
+    }
+    sendBtn.disabled = false;
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = input.value.trim();
+    if(!val) return;
+    ask(val);
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' && !e.shiftKey){
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+  });
+
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      ask(chip.getAttribute('data-q'));
+    });
+  });
+</script>
+</body>
+</html>
